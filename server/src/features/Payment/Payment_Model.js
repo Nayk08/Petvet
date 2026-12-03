@@ -885,7 +885,7 @@ export default class PaymentModel {
     const client = await pool.connect();
     try {
       const res = await client.query(
-        `SELECT gcash_qr_code_url, date_updated FROM tbl_clinic_settings WHERE id = 1`,
+        `SELECT gcash_qr_code_url, reservation_fee_percent, date_updated FROM tbl_clinic_settings WHERE id = 1`,
       );
       return res.rows[0];
     } catch (error) {
@@ -894,6 +894,25 @@ export default class PaymentModel {
     } finally {
       client.release();
     }
+  }
+
+  // The online reservation fee, as a whole-number percent (migrations/021).
+  async getReservationFeePercent() {
+    const res = await pool.query(
+      `SELECT reservation_fee_percent FROM tbl_clinic_settings WHERE id = 1`,
+    );
+    return Number(res.rows[0]?.reservation_fee_percent ?? 10);
+  }
+
+  async updateReservationFeePercent({ percent, updated_by }) {
+    const res = await pool.query(
+      `UPDATE tbl_clinic_settings
+       SET reservation_fee_percent = $1, updated_by = $2, date_updated = NOW()
+       WHERE id = 1
+       RETURNING gcash_qr_code_url, reservation_fee_percent, date_updated`,
+      [percent, updated_by],
+    );
+    return res.rows[0];
   }
 
   async updateGcashQrCode({ image_url, updated_by }) {

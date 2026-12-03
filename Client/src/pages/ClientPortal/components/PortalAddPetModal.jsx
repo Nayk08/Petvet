@@ -12,6 +12,7 @@ import {
 } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button.jsx";
 import { Input } from "@/components/ui/input.jsx";
+import BreedSelect from "@/components/ui/BreedSelect.jsx";
 import {
   addMyPet,
   editMyPet,
@@ -154,12 +155,14 @@ export default function PortalAddPetModal({ petId, onClose }) {
               </div>
               <div className="space-y-1.5">
                 <label className={labelClass}>Breed</label>
-                <Input
-                  name="breed"
-                  placeholder={speciesId ? "e.g. Golden Retriever" : "Select species first"}
-                  autoComplete="off"
+                <BreedSelect
+                  key={speciesId}
+                  speciesName={species?.find((s) => String(s.species_id) === String(speciesId))?.species}
+                  // Keep the saved breed only while the pet's own species is picked.
+                  defaultValue={String(speciesId) === String(v.species_id) ? (v.breed ?? "") : ""}
                   disabled={!speciesId}
-                  defaultValue={v.breed ?? ""}
+                  selectClassName={selectClass}
+                  inputClassName="w-full h-10 rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-950 text-sm px-3 text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500"
                 />
               </div>
             </div>

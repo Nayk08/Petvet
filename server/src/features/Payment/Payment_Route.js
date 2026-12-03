@@ -24,6 +24,13 @@ router.patch(
   (req, res) => paymentController.updateGcashQrCode(req, res),
 );
 
+// Online reservation fee % (clinic setting, migrations/021).
+router.patch(
+  "/payments/reservation-fee",
+  hasPermission("PAYMENTS", "can_edit"),
+  (req, res) => paymentController.updateReservationFeePercent(req, res),
+);
+
 // Sidebar badge: client online payments waiting for staff to verify.
 // Registered before /payments/:id so "awaiting-count" isn't read as an id.
 router.get("/payments/awaiting-count", hasPermission("PAYMENTS", "can_view"), (req, res) =>

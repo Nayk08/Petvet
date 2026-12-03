@@ -372,7 +372,7 @@ export function Component() {
           Book an Appointment
         </h1>
         <p className="text-sm text-slate-500 dark:text-slate-400">
-          After booking, pay the reservation fee (10%) or the full amount by
+          After booking, pay the reservation fee or the full amount by
           GCash within 10 minutes to confirm your slot. The reservation fee is
           non-refundable if you don't show up.
         </p>
@@ -424,7 +424,7 @@ export function Component() {
           </ul>
           <p className="text-xs text-slate-500 dark:text-slate-400">
             Add more below, or press Book to book everything together. You'll pay
-            once by GCash: the 10% reservation fee for all, or the full amount.
+            once by GCash: the reservation fee for all, or the full amount.
           </p>
         </section>
       )}
@@ -754,7 +754,7 @@ export function Component() {
           setAskKeepOrCancel(false);
         }}
         title="Cancel this booking?"
-        description="A booking is only confirmed once you pay the reservation fee (10%) or the full amount. If you leave now, this booking is cancelled and the time slot is released."
+        description="A booking is only confirmed once you pay the reservation fee or the full amount. If you leave now, this booking is cancelled and the time slot is released."
         cancelLabel="Go back to payment"
         confirmLabel="Cancel booking"
         confirmingLabel="Cancelling..."

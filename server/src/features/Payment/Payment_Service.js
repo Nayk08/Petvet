@@ -395,7 +395,7 @@ export default class PaymentService {
 
   // One GCash payment for a whole multi-item booking: the same reference and
   // screenshot go on every unpaid bill in the group, each recording its own
-  // share (its DEPOSIT_PERCENT% reservation fee, or its full price).
+  // share (its reservation fee at the clinic's current %, or its full price).
   async submitGroupOnlinePaymentProof({
     booking_group,
     gcash_reference_number,
@@ -421,6 +421,7 @@ export default class PaymentService {
     const { shares, error } = groupDepositShares(
       bills.map((p) => Number(p.total_amount)),
       amount_sent,
+      await paymentModel.getReservationFeePercent(),
     );
     if (error) {
       const err = new Error(error);
@@ -554,6 +555,21 @@ export default class PaymentService {
 
   async getGcashQrCode() {
     return paymentModel.getGcashQrCode();
+  }
+
+  // Reservation fee % for online bookings (clinic setting, default 10).
+  async getReservationFeePercent() {
+    return paymentModel.getReservationFeePercent();
+  }
+
+  async updateReservationFeePercent({ percent, updated_by }) {
+    const value = Number(percent);
+    if (!Number.isInteger(value) || value < 1 || value > 100) {
+      const err = new Error("The reservation fee must be a whole number from 1 to 100%.");
+      err.statusCode = 400;
+      throw err;
+    }
+    return paymentModel.updateReservationFeePercent({ percent: value, updated_by });
   }
 
   async updateGcashQrCode({ image_url, updated_by }) {

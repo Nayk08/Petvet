@@ -164,6 +164,20 @@ export default class PaymentController {
     }
   }
 
+  async updateReservationFeePercent(req, res) {
+    try {
+      res.json(
+        await paymentService.updateReservationFeePercent({
+          percent: req.body?.reservation_fee_percent,
+          updated_by: req.session.user?.name ?? null,
+        }),
+      );
+    } catch (error) {
+      console.log("Error on Controller updateReservationFeePercent function");
+      sendError(res, error, "Something went wrong. Please try again.");
+    }
+  }
+
   async updateGcashQrCode(req, res) {
     try {
       const updated_by = req.session.user?.name ?? null;

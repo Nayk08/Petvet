@@ -584,13 +584,15 @@ export default class ClientPortalService {
     });
     const rows = await appointmentService.getBookingGroup(result.booking_group);
     this.#emailBookingReceipt(Promise.resolve(groupItems(rows)));
+    const percent = await paymentService.getReservationFeePercent();
     return {
       booking_group: result.booking_group,
       items: groupItems(rows),
       total_amount: centsSum(rows.map((r) => Number(r.total_amount))),
       reservation_fee: centsSum(
-        rows.map((r) => minDeposit(Number(r.total_amount))),
+        rows.map((r) => minDeposit(Number(r.total_amount), percent)),
       ),
+      reservation_fee_percent: percent,
       unpriced: rows.some((r) => !(Number(r.total_amount) > 0)),
     };
   }
@@ -654,13 +656,14 @@ export default class ClientPortalService {
   // succeeded, and a slow or failing mail server must not change that
   // (sendMail itself never throws). itemsPromise: [{ appointment, payment }].
   #emailBookingReceipt(itemsPromise) {
-    itemsPromise
-      .then((items) => {
+    Promise.all([itemsPromise, paymentService.getReservationFeePercent()])
+      .then(([items, percent]) => {
         const { subject, html } = bookingReceiptEmail({
           items,
           reservationFee: centsSum(
-            items.map((i) => minDeposit(Number(i.payment?.total_amount) || 0)),
+            items.map((i) => minDeposit(Number(i.payment?.total_amount) || 0, percent)),
           ),
+          reservationPercent: percent,
           holdMinutes: UNPAID_HOLD_MINUTES,
         });
         return sendMail({ to: items[0].appointment.email, subject, html });
@@ -752,9 +755,13 @@ export default class ClientPortalService {
       throw err;
     }
 
-    // At least the DEPOSIT_PERCENT% reservation fee online, up to the full bill; the rest is paid at the
-    // clinic. Staff verify this amount against the screenshot.
-    const amountError = depositError(payment.total_amount, amount_paid);
+    // The reservation fee (clinic's current %) or the full bill online; the
+    // rest is paid at the clinic. Staff verify this amount against the screenshot.
+    const amountError = depositError(
+      payment.total_amount,
+      amount_paid,
+      await paymentService.getReservationFeePercent(),
+    );
     if (amountError) {
       const err = new Error(amountError);
       err.statusCode = 400;

@@ -19,8 +19,6 @@ import {
 
 const GCASH_REFERENCE_PATTERN = /^\d{13}$/;
 
-// Must match DEPOSIT_PERCENT in server/utils/deposit.js.
-const DEPOSIT_PERCENT = 10;
 
 // "YYYY-MM-DD HH:mm:ss" Manila wall-clock -> "9:30 AM" (plain string
 // parsing; new Date() would shift it into the browser's timezone).
@@ -91,8 +89,11 @@ export default function PortalPaySubmitModal({
   const { data: qrCode, isPending: isQrPending } = useQuery({
     queryKey: ["clientPortal", "gcash-qr-code"],
     queryFn: ({ signal }) => fetchClinicQrCode({ signal }),
-    staleTime: 1000 * 60 * 10,
+    staleTime: 0, // also carries the reservation fee %, which staff can change
   });
+  // The clinic's current reservation fee % (Payments > Manage GCash QR Code);
+  // the server checks the amount against the same setting.
+  const DEPOSIT_PERCENT = Number(qrCode?.reservation_fee_percent ?? 10);
 
   const isReferenceValid = GCASH_REFERENCE_PATTERN.test(referenceNumber);
   // Reservation fee = DEPOSIT_PERCENT% rounded up to the centavo, or the full

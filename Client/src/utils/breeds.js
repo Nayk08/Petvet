@@ -1,0 +1,93 @@
+// Breed choices for the Add/Edit Pet forms (staff and client portal), by
+// species name as stored in tbl_species ("Dog", "Cat").
+// "Other / Not Listed" lets the user type the breed instead.
+
+export const OTHER_BREED = "Other / Not Listed";
+
+const COMMON = ["Mixed Breed (Known Mix)", "Mixed Breed (Unknown)", OTHER_BREED];
+
+const BREEDS = {
+  dog: [
+    "Aspin (Asong Pinoy)",
+    "Akita",
+    "Alaskan Malamute",
+    "American Bully",
+    "American Pit Bull Terrier",
+    "Australian Shepherd",
+    "Basset Hound",
+    "Beagle",
+    "Belgian Malinois",
+    "Bichon Frise",
+    "Border Collie",
+    "Boston Terrier",
+    "Boxer",
+    "Bull Terrier",
+    "Bulldog (English)",
+    "Cane Corso",
+    "Cavalier King Charles Spaniel",
+    "Chihuahua",
+    "Chow Chow",
+    "Cocker Spaniel",
+    "Collie",
+    "Dachshund",
+    "Dalmatian",
+    "Doberman Pinscher",
+    "French Bulldog",
+    "German Shepherd",
+    "Golden Retriever",
+    "Great Dane",
+    "Havanese",
+    "Jack Russell Terrier",
+    "Japanese Spitz",
+    "Labrador Retriever",
+    "Lhasa Apso",
+    "Maltese",
+    "Miniature Pinscher",
+    "Miniature Schnauzer",
+    "Pekingese",
+    "Pembroke Welsh Corgi",
+    "Pomeranian",
+    "Poodle",
+    "Pug",
+    "Rottweiler",
+    "Samoyed",
+    "Shih Tzu",
+    "Shetland Sheepdog",
+    "Shiba Inu",
+    "Siberian Husky",
+    "Staffordshire Bull Terrier",
+    "Toy Poodle",
+    "Welsh Corgi",
+    "West Highland White Terrier",
+    "Yorkshire Terrier",
+    ...COMMON,
+  ],
+  cat: [
+    "American Shorthair",
+    "Bengal",
+    "British Shorthair",
+    "Burmese",
+    "Calico",
+    "Domestic Longhair",
+    "Domestic Medium Hair",
+    "Domestic Shorthair",
+    "Exotic Shorthair",
+    "Himalayan",
+    "Maine Coon",
+    "Persian",
+    "Ragdoll",
+    "Russian Blue",
+    "Scottish Fold",
+    "Siamese",
+    "Siberian",
+    "Sphynx",
+    "Tabby",
+    "Turkish Angora",
+    ...COMMON,
+  ],
+};
+
+// Breeds for a species name; an unknown species gets just the common ones.
+export function breedsForSpecies(speciesName) {
+  return BREEDS[String(speciesName ?? "").trim().toLowerCase()] ?? COMMON;
+}

@@ -23,6 +23,7 @@ import {
   useActionData,
 } from "react-router-dom";
 import { useState, useEffect } from "react";
+import BreedSelect from "@/components/ui/BreedSelect.jsx";
 import { useQuery } from "@tanstack/react-query";
 import { patchCachedRows, patchWhere } from "@/api/optimistic.js";
 import {
@@ -201,13 +202,14 @@ export function Component() {
                 <label className="text-xs font-semibold tracking-wide uppercase text-slate-500 dark:text-slate-400">
                   Breed
                 </label>
-                <Input
-                  name="breed"
-                  placeholder={speciesId ? "e.g. Golden Retriever" : "Select species first"}
-                  autoComplete="off"
+                <BreedSelect
+                  key={speciesId}
+                  speciesName={species?.find((s) => String(s.species_id) === String(speciesId))?.species}
+                  // Keep the saved breed only while the pet's own species is picked.
+                  defaultValue={String(speciesId) === String(petData?.species_id) ? petData?.breed : ""}
                   disabled={!speciesId}
-                  defaultValue={petData?.breed}
-                  className="bg-white dark:bg-slate-950 border-slate-200 dark:border-slate-800 text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 focus-visible:ring-indigo-500 dark:focus-visible:ring-indigo-400 h-10 rounded-lg"
+                  selectClassName="w-full h-10 rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-950 text-sm px-2 text-slate-900 dark:text-slate-100 disabled:opacity-50"
+                  inputClassName="w-full h-10 rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-950 text-sm px-3 text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500"
                 />
               </div>
             </div>

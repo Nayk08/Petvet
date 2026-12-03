@@ -1589,6 +1589,18 @@ export async function fetchClinicAddress({ signal } = {}) {
   return handleResponse(response, "Failed to fetch the clinic address");
 }
 
+// Online reservation fee, as a whole-number percent (1-100).
+export async function updateReservationFeePercent(reservation_fee_percent) {
+  const csrfToken = await getCsrfToken();
+  const response = await fetchWithTimeout(`${baseUrl}/payments/reservation-fee`, {
+    method: "PATCH",
+    headers: { "Content-Type": "application/json", "x-csrf-token": csrfToken },
+    body: JSON.stringify({ reservation_fee_percent }),
+    credentials: "include",
+  });
+  return handleResponse(response, "Failed to save the reservation fee");
+}
+
 export async function saveClinicAddress(clinic_address) {
   const csrfToken = await getCsrfToken();
   const response = await fetchWithTimeout(`${baseUrl}/clinic-address`, {
