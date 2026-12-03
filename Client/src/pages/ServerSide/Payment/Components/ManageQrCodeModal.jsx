@@ -10,7 +10,12 @@ import {
   DialogFooter,
 } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button.jsx";
-import { fetchGcashQrCode, updateGcashQrCode, updateReservationFeePercent } from "@/api/http";
+import {
+  fetchGcashQrCode,
+  updateGcashQrCode,
+  updateReservationFeePercent,
+  fetchCurrentUser,
+} from "@/api/http";
 import { toast } from "sonner";
 
 export default function ManageQrCodeModal({ onClose }) {
@@ -23,6 +28,16 @@ export default function ManageQrCodeModal({ onClose }) {
     queryKey: ["GcashQrCode"],
     queryFn: ({ signal }) => fetchGcashQrCode({ signal }),
   });
+
+  // Only an Admin may change the reservation fee (the server enforces it too).
+  const { data: currentUserData } = useQuery({
+    queryKey: ["currentUser"],
+    queryFn: ({ signal }) => fetchCurrentUser({ signal }),
+    staleTime: 1000 * 60 * 5,
+  });
+  const me = currentUserData?.user;
+  const isAdmin =
+    me?.role?.trim() === "Admin" || (me?.roles ?? []).some((r) => r?.trim() === "Admin");
 
   // Online reservation fee % (what clients pay by GCash to hold a booking).
   const [feeDraft, setFeeDraft] = useState(null);
@@ -87,6 +102,16 @@ export default function ManageQrCodeModal({ onClose }) {
           >
             Reservation Fee
           </label>
+          {!isAdmin ? (
+            <p className="text-sm text-slate-700 dark:text-slate-300">
+              <span className="font-semibold">{savedFee}%</span> of the bill, paid online to
+              confirm a booking.
+              <span className="block text-[11px] text-slate-500 dark:text-slate-400">
+                Only an Admin can change the reservation fee.
+              </span>
+            </p>
+          ) : (
+          <>
           <div className="flex items-center gap-2">
             <div className="relative w-28">
               <input
@@ -118,6 +143,8 @@ export default function ManageQrCodeModal({ onClose }) {
               : "Enter a whole number from 1 to 100."}
           </p>
           {feeError && <p className="text-xs text-red-600 dark:text-red-400">{feeError}</p>}
+          </>
+          )}
         </div>
 
         <form onSubmit={handleSubmit} className="space-y-4">

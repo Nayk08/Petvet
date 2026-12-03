@@ -58,3 +58,31 @@ export default function hasPermission(moduleCode, ...actions) {
     }
   };
 }
+
+// Admin-only actions (e.g. the online reservation fee): the user must hold an
+// active, non-deleted "Admin" role right now — re-read from the DB like
+// hasPermission above, so removing someone's Admin role takes effect at once.
+export function requireAdmin() {
+  return async (req, res, next) => {
+    if (!req.session?.user?.id) {
+      return res.status(401).json({ error: "Unauthorized" });
+    }
+    try {
+      const { rows } = await pool.query(
+        `SELECT 1 FROM tbl_user_level_assignments a
+         JOIN tbl_user_level ul ON ul.user_level_id = a.user_level_id
+         WHERE a.users_id = $1 AND a.is_active = true
+           AND ul.is_active = true AND ul.is_deleted IS NOT TRUE
+           AND TRIM(ul.user_level) = 'Admin'
+         LIMIT 1`,
+        [req.session.user.id],
+      );
+      if (!rows.length) {
+        return res.status(403).json({ error: "Only an Admin can change this setting.", message: "Only an Admin can change this setting." });
+      }
+      next();
+    } catch (err) {
+      next(err);
+    }
+  };
+}

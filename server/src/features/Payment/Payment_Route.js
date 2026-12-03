@@ -1,6 +1,6 @@
 import { Router } from "express";
 import PaymentController from "./Payment_Controller.js";
-import hasPermission from "../../middleware/has-permission.js";
+import hasPermission, { requireAdmin } from "../../middleware/has-permission.js";
 import { uploadQrCode } from "../../middleware/upload.js";
 
 const router = Router();
@@ -24,10 +24,11 @@ router.patch(
   (req, res) => paymentController.updateGcashQrCode(req, res),
 );
 
-// Online reservation fee % (clinic setting, migrations/021).
+// Online reservation fee % (clinic setting, migrations/021). Admin only.
 router.patch(
   "/payments/reservation-fee",
-  hasPermission("PAYMENTS", "can_edit"),
+  hasPermission("PAYMENTS", "can_view"),
+  requireAdmin(),
   (req, res) => paymentController.updateReservationFeePercent(req, res),
 );
 
