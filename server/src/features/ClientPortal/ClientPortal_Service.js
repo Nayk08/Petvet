@@ -443,6 +443,10 @@ export default class ClientPortalService {
     return clientRecordsService.selectGender();
   }
 
+  async getBreeds() {
+    return clientPortalModel.getBreeds();
+  }
+
   async getPublicProducts() {
     return clientPortalModel.getPublicProducts();
   }

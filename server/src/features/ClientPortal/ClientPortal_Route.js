@@ -85,6 +85,10 @@ router.get("/public/clinic-info", (req, res) =>
 router.get("/public/products", (req, res) =>
   clientPortalController.getPublicProducts(req, res),
 );
+// Breed list for the pet forms (staff and portal) — not sensitive.
+router.get("/public/breeds", (req, res) =>
+  clientPortalController.getBreeds(req, res),
+);
 // Landing page reviews — only feedback the client agreed to show, first name only.
 router.get("/public/feedback", (req, res) =>
   clientPortalController.getPublicFeedback(req, res),

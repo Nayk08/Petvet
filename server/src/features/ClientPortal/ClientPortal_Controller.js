@@ -267,6 +267,14 @@ export default class ClientPortalController {
 
   // Public (landing page): the active service catalog, display fields only —
   // no staff names, role settings or audit columns.
+  async getBreeds(req, res) {
+    try {
+      res.json(await clientPortalService.getBreeds());
+    } catch (error) {
+      sendError(res, error, "Something went wrong. Please try again.");
+    }
+  }
+
   async getPublicProducts(req, res) {
     try {
       res.json(await clientPortalService.getPublicProducts());

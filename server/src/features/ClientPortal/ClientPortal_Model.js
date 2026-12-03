@@ -17,6 +17,19 @@ export default class ClientPortalModel {
     return res.rows[0];
   }
 
+  // Pet forms (staff + portal): active breeds by species and type, in order
+  // (migrations/022).
+  async getBreeds() {
+    const res = await pool.query(
+      `SELECT TRIM(s.species) AS species, b.breed_type, b.breed_name
+       FROM tbl_breeds b
+       JOIN tbl_species s ON s.species_id = b.species_id
+       WHERE b.is_active
+       ORDER BY s.species, b.breed_type, b.sort_order, b.breed_name`,
+    );
+    return res.rows;
+  }
+
   // Landing page: every rating clients agreed to show (comment optional),
   // newest first. Only the client's first name — no surname, email or phone.
   // ponytail: capped at 200 rows; paginate if reviews ever outgrow that.

@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { BREED_TYPES, breedsFor, breedTypeOf, OTHER_BREED } from "@/utils/breeds.js";
+import { BREED_TYPES, breedsFor, breedTypeOf, OTHER_BREED, useBreeds } from "@/utils/breeds.js";
 
 // Breed picker for the pet forms: species (chosen outside) → breed type
 // (pure / mixed) → breed, plus a text box when "Other / Not Listed" is
@@ -19,15 +19,19 @@ export default function BreedSelect({
   labelClassName,
   className = "space-y-2",
 }) {
+  const { data: breeds, isPending: isBreedsLoading } = useBreeds();
   const saved = defaultValue?.trim() ?? "";
-  const savedType = breedTypeOf(speciesName, saved);
+  const savedType = breedTypeOf(breeds, speciesName, saved);
   const savedIsUnlisted = Boolean(saved) && !savedType;
 
-  const [type, setType] = useState(saved ? (savedType ?? "pure") : "");
+  // null = not chosen by the user yet: follow the saved breed's type (known
+  // once the list has loaded).
+  const [pickedType, setType] = useState(null);
+  const type = pickedType ?? (saved ? (savedType ?? (isBreedsLoading ? "" : "pure")) : "");
   const [choice, setChoice] = useState(saved);
   const [otherText, setOtherText] = useState("");
 
-  const options = type ? breedsFor(speciesName, type) : [];
+  const options = type ? breedsFor(breeds, speciesName, type) : [];
   const isOther = choice === OTHER_BREED;
   const value = isOther ? otherText.trim() : choice;
 
@@ -69,7 +73,9 @@ export default function BreedSelect({
         onChange={(e) => setChoice(e.target.value)}
         className={selectClassName}
       >
-        <option value="">{!type ? "Choose the breed type first" : "Select breed"}</option>
+        <option value="">
+          {isBreedsLoading ? "Loading breeds..." : !type ? "Choose the breed type first" : "Select breed"}
+        </option>
         {savedIsUnlisted && type === "pure" && <option value={saved}>{saved} (current)</option>}
         {options.map((b) => (
           <option key={b} value={b}>

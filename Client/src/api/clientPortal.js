@@ -265,6 +265,13 @@ export async function fetchPublicProducts({ signal } = {}) {
   return response.json();
 }
 
+// Breed list for the pet forms (tbl_breeds) — public, used by staff too.
+export async function fetchPublicBreeds({ signal } = {}) {
+  const response = await fetchWithTimeout(`${baseUrl}/public/breeds`, { signal });
+  if (!response.ok) throw new Error("Failed to load breeds");
+  return response.json();
+}
+
 export async function fetchPublicServices({ signal } = {}) {
   const response = await fetchWithTimeout(`${baseUrl}/public/services`, { signal });
   if (!response.ok) throw new Error("Failed to load services");
