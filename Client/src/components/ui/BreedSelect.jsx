@@ -1,38 +1,83 @@
 import { useState } from "react";
-import { breedsForSpecies, OTHER_BREED } from "@/utils/breeds.js";
+import { BREED_TYPES, breedsFor, breedTypeOf, OTHER_BREED } from "@/utils/breeds.js";
 
-// Breed picker for the pet forms: the chosen species' breeds, plus a text
-// box when "Other / Not Listed" is picked. Submits as the form field
-// `breed`. A saved breed that isn't in the list (older records, e.g.
-// "Labrador") stays selectable so editing a pet never loses it.
-// Remount it (key) when the species changes, so the choice resets.
-export default function BreedSelect({ speciesName, defaultValue = "", disabled, selectClassName, inputClassName }) {
-  const options = breedsForSpecies(speciesName);
+// Breed picker for the pet forms: species (chosen outside) → breed type
+// (pure / mixed) → breed, plus a text box when "Other / Not Listed" is
+// picked. Submits as the form field `breed` (only the breed name is saved).
+// A saved breed that isn't in either list (older records, e.g. "Labrador")
+// is kept: it shows as "(current)" under Pure breed.
+// Remount it (key) when the species changes, so the choices reset.
+// labelClassName: give each dropdown its own visible label ("Breed Type",
+// "Breed"); className: the wrapper (e.g. a 2-column grid). Without them the
+// two dropdowns just stack.
+export default function BreedSelect({
+  speciesName,
+  defaultValue = "",
+  disabled,
+  selectClassName,
+  inputClassName,
+  labelClassName,
+  className = "space-y-2",
+}) {
   const saved = defaultValue?.trim() ?? "";
-  const savedIsListed = !saved || options.includes(saved);
+  const savedType = breedTypeOf(speciesName, saved);
+  const savedIsUnlisted = Boolean(saved) && !savedType;
 
+  const [type, setType] = useState(saved ? (savedType ?? "pure") : "");
   const [choice, setChoice] = useState(saved);
   const [otherText, setOtherText] = useState("");
+
+  const options = type ? breedsFor(speciesName, type) : [];
   const isOther = choice === OTHER_BREED;
   const value = isOther ? otherText.trim() : choice;
 
+  const field = (label, control) =>
+    labelClassName ? (
+      <label className="space-y-1.5 block">
+        <span className={labelClassName}>{label}</span>
+        {control}
+      </label>
+    ) : (
+      control
+    );
+
   return (
-    <div className="space-y-2">
-      <select
-        aria-label="Breed"
+    <div className={className}>
+      {field("Breed Type", <select
+        aria-label="Breed type"
         disabled={disabled}
+        value={type}
+        onChange={(e) => {
+          setType(e.target.value);
+          setChoice(""); // breeds differ per type
+          setOtherText("");
+        }}
+        className={selectClassName}
+      >
+        <option value="">{disabled ? "Select species first" : "Pure or mixed breed?"}</option>
+        {BREED_TYPES.map((t) => (
+          <option key={t.value} value={t.value}>
+            {t.label}
+          </option>
+        ))}
+      </select>)}
+
+      {field("Breed", <select
+        aria-label="Breed"
+        disabled={disabled || !type}
         value={choice}
         onChange={(e) => setChoice(e.target.value)}
         className={selectClassName}
       >
-        <option value="">{disabled ? "Select species first" : "Select breed"}</option>
-        {!savedIsListed && <option value={saved}>{saved} (current)</option>}
+        <option value="">{!type ? "Choose the breed type first" : "Select breed"}</option>
+        {savedIsUnlisted && type === "pure" && <option value={saved}>{saved} (current)</option>}
         {options.map((b) => (
           <option key={b} value={b}>
             {b}
           </option>
         ))}
-      </select>
+      </select>)}
+
       {isOther && !disabled && (
         <input
           type="text"
@@ -43,7 +88,7 @@ export default function BreedSelect({ speciesName, defaultValue = "", disabled, 
           aria-label="Breed (not listed)"
           value={otherText}
           onChange={(e) => setOtherText(e.target.value)}
-          className={inputClassName}
+          className={`${inputClassName ?? ""} ${labelClassName ? "sm:col-span-full" : ""}`}
         />
       )}
       <input type="hidden" name="breed" value={disabled ? "" : value} />
