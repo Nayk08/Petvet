@@ -176,8 +176,9 @@ export function Component() {
               />
             </div>
 
-            {/* Species → Breed Type → Breed (each locked until the one before is picked) */}
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+            {/* Species | Breed Type, then the breed(s) on the next row
+                (each locked until the one before is picked) */}
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div className="space-y-1.5">
                 <label className="text-xs font-semibold tracking-wide uppercase text-slate-500 dark:text-slate-400">
                   Species
@@ -207,7 +208,8 @@ export function Component() {
                   selectClassName="w-full h-10 rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-950 text-sm px-2 text-slate-900 dark:text-slate-100 disabled:opacity-50"
                   inputClassName="w-full h-10 rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-950 text-sm px-3 text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500"
                   labelClassName="text-xs font-semibold tracking-wide uppercase text-slate-500 dark:text-slate-400"
-                  className="sm:col-span-2 grid grid-cols-1 sm:grid-cols-2 gap-4"
+                  className="contents"
+                  pureFieldClassName="sm:col-span-2"
                 />
             </div>
 
